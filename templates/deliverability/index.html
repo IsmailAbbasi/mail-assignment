@@ -1,0 +1,295 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Deliverability Test Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: clamp(24px, 5vw, 32px);
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+        
+        .instructions {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .instructions h2 {
+            font-size: clamp(18px, 4vw, 20px);
+            margin-bottom: 16px;
+            color: #333;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            color: #555;
+            line-height: 1.6;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .warning-box strong {
+            color: #856404;
+            display: block;
+            margin-bottom: 8px;
+            font-size: clamp(16px, 4vw, 18px);
+        }
+
+        .warning-box p {
+            color: #856404;
+            line-height: 1.6;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+        
+        .inboxes-section h2 {
+            font-size: clamp(18px, 4vw, 20px);
+            margin-bottom: 16px;
+            color: #333;
+        }
+        
+        .inbox-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .inbox-item {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .inbox-item:hover {
+            background: #e9ecef;
+            transform: translateX(4px);
+        }
+        
+        .inbox-email {
+            font-family: 'Courier New', monospace;
+            color: #495057;
+            font-size: clamp(12px, 3vw, 14px);
+            word-break: break-all;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+        
+        .start-test-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: clamp(14px, 3vw, 16px);
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+            
+            body {
+                padding: 10px;
+            }
+            
+            .inbox-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .inbox-email {
+                margin-bottom: 8px;
+            }
+            
+            .copy-btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .instructions {
+                padding: 16px;
+            }
+            
+            .warning-box {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 Email Deliverability Test</h1>
+        <p class="subtitle">Test your email deliverability across test inboxes</p>
+        
+        <div class="instructions">
+            <h2>📋 How It Works</h2>
+            <ol>
+                <li>Enter your email address below to get started</li>
+                <li>We'll generate a unique test code for you</li>
+                <li>Send an email to ALL test inboxes with your test code in the subject</li>
+                <li>We'll check all inboxes and generate your deliverability report</li>
+                <li>Results typically available in less than 5 minutes</li>
+            </ol>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Important</strong>
+            <p>After clicking "Start Test", you'll receive a unique test code. Make sure to include this code in your email subject when sending to the test inboxes.</p>
+        </div>
+        
+        <div class="inboxes-section">
+            <h2>📬 Test Inboxes</h2>
+            <ul class="inbox-list">
+                {% for inbox in test_inboxes %}
+                <li class="inbox-item">
+                    <span class="inbox-email">{{ inbox }}</span>
+                    <button class="copy-btn" onclick="copyEmail('{{ inbox }}')">Copy</button>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <div class="start-test-section">
+            <form method="post" action="{% url 'deliverability:start_test' %}" id="testForm">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="email">Your Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter your email address">
+                </div>
+                
+                <button type="submit" class="btn-primary">Start Deliverability Test</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function copyEmail(email) {
+            navigator.clipboard.writeText(email).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                btn.style.background = '#28a745';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

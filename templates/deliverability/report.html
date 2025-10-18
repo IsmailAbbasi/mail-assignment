@@ -1,0 +1,422 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deliverability Report - {{ test.test_code }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: clamp(24px, 5vw, 32px);
+        }
+        
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .score-label {
+            font-size: clamp(14px, 3vw, 16px);
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .score-value {
+            font-size: clamp(48px, 12vw, 64px);
+            font-weight: bold;
+        }
+        
+        .score-subtitle {
+            font-size: clamp(16px, 4vw, 18px);
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: clamp(18px, 4vw, 22px);
+        }
+        
+        .results-grid {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        
+        .result-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #e9ecef;
+            transition: transform 0.2s ease;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .result-item:hover {
+            transform: translateX(4px);
+        }
+        
+        .result-item.delivered {
+            border-left-color: #28a745;
+        }
+        
+        .result-item.spam {
+            border-left-color: #ffc107;
+        }
+        
+        .result-item.not-received {
+            border-left-color: #dc3545;
+        }
+        
+        .inbox-name {
+            font-weight: 600;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(12px, 3vw, 14px);
+            word-break: break-all;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .folder-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: clamp(12px, 3vw, 14px);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .badge-inbox {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-spam {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-promotions {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .badge-not_received {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .actions {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .test-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .test-details h3 {
+            font-size: clamp(16px, 4vw, 18px);
+            margin-bottom: 12px;
+            color: #333;
+        }
+        
+        .test-details p {
+            color: #666;
+            line-height: 1.6;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+        
+        .share-link {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .share-link input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(12px, 3vw, 14px);
+        }
+        
+        .share-link button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: clamp(12px, 3vw, 14px);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .share-link button:hover {
+            background: #5568d3;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+            
+            body {
+                padding: 10px;
+            }
+            
+            .score-card {
+                padding: 30px 20px;
+            }
+            
+            .result-item {
+                padding: 16px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn-primary, .btn-secondary {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .score-card {
+                padding: 24px 16px;
+            }
+            
+            .result-item {
+                padding: 12px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .inbox-name {
+                margin-bottom: 8px;
+            }
+            
+            .folder-badge {
+                text-align: center;
+            }
+            
+            .share-link {
+                flex-direction: column;
+            }
+            
+            .share-link input,
+            .share-link button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Deliverability Report</h1>
+        
+        <div class="score-card">
+            <div class="score-label">Deliverability Score</div>
+            <div class="score-value">{{ score|floatformat:0 }}%</div>
+            <div class="score-subtitle">{{ delivered_count }} out of {{ total_inboxes }} inboxes</div>
+        </div>
+        
+        <div class="test-details">
+            <h3>Test Information</h3>
+            <p>
+                <strong>Test Code:</strong> {{ test.test_code }}<br>
+                <strong>Your Email:</strong> {{ test.user_email }}<br>
+                <strong>Started:</strong> {{ test.created_at|date:"F d, Y H:i" }}<br>
+                <strong>Completed:</strong> {{ test.completed_at|date:"F d, Y H:i" }}
+            </p>
+        </div>
+        
+        <div class="share-link">
+            <input type="text" id="shareUrl" value="{{ request.build_absolute_uri }}" readonly>
+            <button onclick="copyShareLink()">Copy Link</button>
+        </div>
+        
+        <h2>Inbox Results</h2>
+        
+        <div class="results-grid">
+            {% for result in results %}
+            <div class="result-item {% if result.received %}delivered{% else %}not-received{% endif %}">
+                <span class="inbox-name">{{ result.inbox_email }}</span>
+                <span class="folder-badge badge-{{ result.folder }}">
+                    {% if result.folder == 'inbox' %}✓ Inbox
+                    {% elif result.folder == 'spam' %}⚠️ Spam
+                    {% elif result.folder == 'promotions' %}📢 Promotions
+                    {% else %}✗ Not Received
+                    {% endif %}
+                </span>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <p>No results available yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="actions">
+            <a href="{% url 'deliverability:index' %}" class="btn-secondary">Start New Test</a>
+            <button onclick="window.print()" class="btn-primary">Print Report</button>
+        </div>
+    </div>
+    
+    <script>
+        function copyShareLink() {
+            const input = document.getElementById('shareUrl');
+            input.select();
+            input.setSelectionRange(0, 99999); // For mobile devices
+            
+            navigator.clipboard.writeText(input.value).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                btn.style.background = '#28a745';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy link');
+            });
+        }
+        
+        // Add print styles
+        window.onbeforeprint = function() {
+            document.body.style.background = 'white';
+        };
+        
+        window.onafterprint = function() {
+            document.body.style.background = '';
+        };
+    </script>
+    
+    <style media="print">
+        body {
+            background: white !important;
+            padding: 0 !important;
+        }
+        
+        .container {
+            box-shadow: none !important;
+            max-width: 100% !important;
+        }
+        
+        .actions, .share-link {
+            display: none !important;
+        }
+        
+        .result-item {
+            break-inside: avoid;
+        }
+    </style>
+</body>
+</html>

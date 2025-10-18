@@ -1,0 +1,10 @@
+Django>=3.2,<4.0
+djangorestframework
+django-crispy-forms
+requests
+beautifulsoup4
+html5lib
+lxml
+google-auth-oauthlib
+google-auth-httplib2
+google-api-python-client
