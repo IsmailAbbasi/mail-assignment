@@ -16,7 +16,7 @@ SECRET_KEY = 'your-secret-key'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["mail-assignment.onrender.com"]
 
 # Application definition
 INSTALLED_APPS = [
